@@ -1,21 +1,33 @@
-# Organum
+# Tympanum
 
-6-voice stick-slip friction / air-reed physical-model synth (Faust DSP, JUCE; AU and VST3).
+Beta physical-modelling instrument for AU and VST3, built with JUCE 8 and Faust.
 
-- `dsp/hyalophone.dsp` — voice engine (also runs in faustide.grame.fr)
-- `dsp/fx.dsp` — shared effects: room and echo profiles, Sand granular layer, Janissary percussion, background sounds
-- `Source/` — JUCE plugin, custom GUI, voice allocation, MIDI (CC1 moisture, CC2 / aftertouch pressure, pitch bend ±2, sustain)
-- GitHub Actions builds `ORGANUM-AU.zip` and `ORGANUM-VST3.zip` on every push.
-- AU goes in `~/Library/Audio/Plug-Ins/Components/` (Logic Pro loads AU only). VST3 goes in `~/Library/Audio/Plug-Ins/VST3/` (Ableton Live, Bitwig, Reaper, Cubase).
+This identity build retains Organum's sound engine and controls. Tympanum's percussion models will be introduced in subsequent builds.
 
-Install: unzip to `~/Library/Audio/Plug-Ins/Components/`, then
-`xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/Organum.component`
+## Install or update
 
-Install or update: run `curl -fsSL https://raw.githubusercontent.com/enemy-alias/hyalophone/main/install.sh | bash` in Terminal. It downloads the newest build, removes older copies (including HYALOPHONE), installs the AU and VST3 and checks the AU.
+Run in Terminal:
 
-Saved presets: `Save` in the header writes `~/Library/Audio/Presets/inter_mission/Organum/<name>.hyalo`; they appear in the preset menu under *Servata*.
+```sh
+curl -fsSL https://raw.githubusercontent.com/enemy-alias/tympanum/main/install.sh | bash
+```
 
-Fonts: Libre Caslon Text (SIL Open Font License 1.1, `Resources/fonts/LibreCaslonText-OFL.txt`).
+The installer downloads the newest release, installs Tympanum's AU and VST3 bundles for the current user, and validates the AU. It replaces only earlier Tympanum bundles.
+
+- AU: `~/Library/Audio/Plug-Ins/Components/Tympanum.component`.
+- VST3: `~/Library/Audio/Plug-Ins/VST3/Tympanum.vst3`.
+- Saved presets: `~/Library/Audio/Presets/inter_mission/Tympanum/<name>.hyalo`, shown under *Servata*.
+
+## Build
+
+GitHub Actions builds universal Apple silicon and Intel binaries on `macos-15-intel`, runs the engine render test and AU validation, and publishes `TYMPANUM-AU.zip` and `TYMPANUM-VST3.zip` under the `latest` release.
+
+Developer ID signing and notarisation are conditional on the existing Apple Developer secrets. Builds without those secrets use ad-hoc signing.
+
+- `dsp/hyalophone.dsp`: inherited voice engine, retained for this identity build.
+- `dsp/fx.dsp`: inherited shared effects.
+- `Source/`: processor, editor, mechanisms, and Faust integration.
+- `Resources/fonts/`: prepared Grenze and Grenze Gotisch fonts and their licences.
 
 ## Sources of musical data
 
@@ -25,3 +37,4 @@ Fonts: Libre Caslon Text (SIL Open Font License 1.1, `Resources/fonts/LibreCaslo
 
 
 Fonts: Grenze and Grenze Gotisch by Omnibus-Type, SIL Open Font License 1.1 (Resources/fonts). Weights fixed and lining figures set as default with fontTools.
+
