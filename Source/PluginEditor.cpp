@@ -1600,7 +1600,7 @@ static void drawDieFace (Graphics& g, Rectangle<float> d, int face, Colour pip)
 void HeaderBar::paint (Graphics& g)
 {
     g.setColour (col::edge); g.drawHorizontalLine (getHeight() - 1, 0, (float) getWidth());
-    label (g, "Organum", { 16, 8, 114, 32 }, Justification::centredLeft, col::raisedLo, gothic (30.0f));
+    label (g, "Tympanum", { 16, 8, 114, 32 }, Justification::centredLeft, col::raisedLo, gothic (30.0f));
     const auto mp = isMouseOver() ? getMouseXYRelative() : Point<int> (-1, -1);
     const bool recent = Time::getMillisecondCounter() - pressedAt < 220;
     auto sunk = [&] (Rectangle<int> b) { return recent && pressedBox == b; };
@@ -1748,7 +1748,7 @@ void HeaderBar::mouseDown (const MouseEvent& e)
         m.addItem (301, "Oversampling 2" + String (CharPointer_UTF8 ("\xc3\x97")), true, proc.param ("oversample") > 0.5f);
         m.addItem (601, "Compact", true, compact);
         m.addSeparator();
-        m.addItem (-1, "Organum " + String (JucePlugin_VersionString), false);
+        m.addItem (-1, "Tympanum " + String (JucePlugin_VersionString), false);
         m.showMenuAsync (PopupMenu::Options().withTargetScreenArea (localAreaToGlobal (Rectangle<int> (16, 10, 120, 28))),
             [sp = SafePointer<HeaderBar> (this)] (int r)
             {
@@ -2847,3 +2847,4 @@ void HyaloEditor::timerCallback()
     if (strict != lastStrict) { lastStrict = strict; proc.setArkText (ark.field->getText()); }
     header.repaint();
 }
+

@@ -252,7 +252,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout HyaloProcessor::createLayout
 HyaloProcessor::HyaloProcessor()
     : AudioProcessor (BusesProperties().withInput ("Excite", juce::AudioChannelSet::stereo(), false)
                                        .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
-      apvts (*this, nullptr, "HYALOPHONE", createLayout())
+      apvts (*this, nullptr, "TYMPANUM", createLayout())
 {
     rawPressure = apvts.getRawParameterValue ("pressure");
     rawMoisture = apvts.getRawParameterValue ("moisture");
@@ -1041,15 +1041,12 @@ namespace
 }
 
 //==============================================================================
-// Your own presets: one file each in ~/Library/Audio/Presets/inter_mission/Organum, listed after the
+// Your own presets: one file each in ~/Library/Audio/Presets/inter_mission/Tympanum, listed after the
 // built-in ones in the folder "Servata" (kept things).
 juce::File HyaloProcessor::userPresetDir()
 {
     const auto base = juce::File::getSpecialLocation (juce::File::userHomeDirectory).getChildFile ("Library/Audio/Presets/inter_mission");
-    const auto dir = base.getChildFile ("Organum"), old = base.getChildFile ("Hyalophone");
-    // presets and settings saved under the old name move across once
-    if (! dir.exists() && old.isDirectory()) old.copyDirectoryTo (dir);
-    return dir;
+    return base.getChildFile ("Tympanum");
 }
 
 std::vector<HyaloProcessor::UserPreset>& HyaloProcessor::userPresets()
@@ -1959,7 +1956,7 @@ juce::File HyaloProcessor::writeCapturedMidi (double bars)
     juce::MidiFile mf;
     mf.setTicksPerQuarterNote (tpq);
     mf.addTrack (seq);
-    auto f = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("Organum mechanisms.mid");
+    auto f = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("Tympanum mechanisms.mid");
     f.deleteFile();
     if (auto out = f.createOutputStream()) mf.writeTo (*out);
     return f;
@@ -2314,3 +2311,4 @@ juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
     return new HyaloProcessor();
 }
+
