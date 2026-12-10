@@ -21,7 +21,7 @@ jobs:
           faust --version
 
       - name: Configure
-        run: cmake -B build -DORGANUM_BUILD=${{ github.run_number }} -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
+        run: cmake -B build -DTYMPANUM_BUILD=${{ github.run_number }} -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
 
       - name: Build
         run: cmake --build build --config Release -j 4
@@ -51,8 +51,8 @@ jobs:
 
       - name: Sign and package
         run: |
-          COMP=$(find build -name "Organum.component" -type d -path "*artefacts*" | head -1)
-          VST=$(find build -name "Organum.vst3" -type d -path "*artefacts*" | head -1)
+          COMP=$(find build -name "Tympanum.component" -type d -path "*artefacts*" | head -1)
+          VST=$(find build -name "Tympanum.vst3" -type d -path "*artefacts*" | head -1)
           echo "component: $COMP"; echo "vst3: $VST"
           echo "COMP=$COMP" >> $GITHUB_ENV; echo "VST=$VST" >> $GITHUB_ENV
           if [ -n "$SIGN_ID" ]; then
@@ -61,8 +61,8 @@ jobs:
             for B in "$COMP" "$VST"; do codesign --force --deep -s - "$B"; done
           fi
           mkdir -p dist
-          ditto -c -k --keepParent "$COMP" dist/ORGANUM-AU.zip
-          ditto -c -k --keepParent "$VST" dist/ORGANUM-VST3.zip
+          ditto -c -k --keepParent "$COMP" dist/TYMPANUM-AU.zip
+          ditto -c -k --keepParent "$VST" dist/TYMPANUM-VST3.zip
 
       - name: Notarise and staple
         if: env.SIGN_ID != ''
@@ -71,35 +71,35 @@ jobs:
           APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
-          for Z in dist/ORGANUM-AU.zip dist/ORGANUM-VST3.zip; do
+          for Z in dist/TYMPANUM-AU.zip dist/TYMPANUM-VST3.zip; do
             xcrun notarytool submit "$Z" --apple-id "$APPLE_ID" --password "$APPLE_APP_PASSWORD" --team-id "$APPLE_TEAM_ID" --wait --timeout 30m
           done
           xcrun stapler staple "$COMP"
           xcrun stapler staple "$VST"
           spctl -a -vvv -t install "$COMP" || true
           rm dist/*.zip
-          ditto -c -k --keepParent "$COMP" dist/ORGANUM-AU.zip
-          ditto -c -k --keepParent "$VST" dist/ORGANUM-VST3.zip
+          ditto -c -k --keepParent "$COMP" dist/TYMPANUM-AU.zip
+          ditto -c -k --keepParent "$VST" dist/TYMPANUM-VST3.zip
 
       - name: Validate with auval
         run: |
           mkdir -p ~/Library/Audio/Plug-Ins/Components
-          rm -rf ~/Library/Audio/Plug-Ins/Components/Organum.component
-          ditto -x -k dist/ORGANUM-AU.zip ~/Library/Audio/Plug-Ins/Components/
+          rm -rf ~/Library/Audio/Plug-Ins/Components/Tympanum.component
+          ditto -x -k dist/TYMPANUM-AU.zip ~/Library/Audio/Plug-Ins/Components/
           killall -9 AudioComponentRegistrar || true
           sleep 2
-          auval -a | grep -i hyal || true
-          auval -v aumu Hyal Intm
+          auval -a | grep -i tymp || true
+          auval -v aumu Tymp Intm
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ORGANUM-AU
-          path: dist/ORGANUM-AU.zip
+          name: TYMPANUM-AU
+          path: dist/TYMPANUM-AU.zip
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ORGANUM-VST3
-          path: dist/ORGANUM-VST3.zip
+          name: TYMPANUM-VST3
+          path: dist/TYMPANUM-VST3.zip
 
       # the newest build of main at one fixed address, for the one-line installer (install.sh)
       - name: Publish as the latest release
@@ -108,5 +108,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest dist/ORGANUM-AU.zip dist/ORGANUM-VST3.zip --target "$GITHUB_SHA" \
-            --title "Organum, build ${{ github.run_number }}" --notes "Built from ${GITHUB_SHA::7}. Install with: curl -fsSL https://raw.githubusercontent.com/enemy-alias/hyalophone/main/install.sh | bash"
+          gh release create latest dist/TYMPANUM-AU.zip dist/TYMPANUM-VST3.zip --target "$GITHUB_SHA" \
+            --title "Tympanum, build ${{ github.run_number }}" --notes "Built from ${GITHUB_SHA::7}. Install with: curl -fsSL https://raw.githubusercontent.com/enemy-alias/tympanum/main/install.sh | bash"
+
